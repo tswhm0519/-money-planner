@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8dce9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Money Planner">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>萌萌 Money Planner</title>
+<style>
+:root{--pink:#d96e9f;--pale:#fff0f6;--paler:#fff8fb;--ink:#61364d;--muted:#987d8b;--line:#f1dce6;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#fff9fc;color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px 18px 18px;background:linear-gradient(135deg,#f8dce9,#fff3f8);border-radius:0 0 24px 24px}
+h1{font-size:23px;margin:4px 0}.sub{font-size:12px;color:#9d6480}.wrap{max-width:760px;margin:auto;padding:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.stat{background:white;border-radius:15px;padding:12px}.stat small{color:#987d8b}.stat strong{display:block;font-size:20px;margin-top:5px;color:#a34e79}
+nav{display:flex;gap:5px;padding:5px;background:#f8edf2;border-radius:14px;margin:14px 0;position:sticky;top:5px;z-index:3}
+nav button{flex:1;border:0;background:transparent;color:#987d8b;padding:11px 3px;border-radius:10px;font-weight:650;font-size:12px}
+nav button.active{background:white;color:#a34e79;box-shadow:0 1px 5px #0000000a}
+.card{background:white;border:1px solid var(--line);border-radius:17px;padding:14px;margin:10px 0}
+h2{font-size:17px;margin:3px 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:#fff4f8;border-radius:13px;padding:12px}.metric b{display:block;font-size:18px;margin-top:5px;color:#a34e79}
+button,.btn{cursor:pointer}.primary{background:var(--pink);color:white;border:0;border-radius:12px;padding:11px 14px;font-weight:700}.secondary{background:var(--pale);color:#9d4e76;border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-weight:650}.danger{color:#b33c66;background:#fff0f2;border:1px solid #f4d4dc;border-radius:10px;padding:7px 9px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fffafd;color:var(--ink);font:inherit}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.row{display:flex;gap:9px;align-items:center;justify-content:space-between}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.muted{color:var(--muted);font-size:12px}.pill{display:inline-block;background:var(--pale);color:#a34e79;border-radius:20px;padding:4px 8px;font-size:11px}
+.hidden{display:none!important}.progress{height:9px;background:#f4e1e9;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:var(--pink)}
+#auth{max-width:440px;margin:28px auto}.notice{background:#fff4e8;border:1px solid #f5dfbd;border-radius:12px;padding:11px;color:#805d35;font-size:12px}
+footer{text-align:center;color:#b08a9e;font-size:11px;padding:20px}
+@media(min-width:600px){.wrap{padding:20px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="sub">MY PERSONAL BUSINESS DIARY</div>
+<h1>🎀 萌萌 Money Planner</h1>
+<div class="sub">小小计划 · 大大收入 ♡</div>
+<div class="stats">
+<div class="stat"><small>本月实际净利润</small><strong id="heroNet">RM 0.00</strong></div>
+<div class="stat"><small>本月订单数量</small><strong id="heroCount">0</strong></div>
+</div>
+</div></header>
+<main class="wrap">
+<section id="auth" class="card">
+<h2>💌 私人登录</h2>
+<p class="muted">无需密码。输入你的 Email，我们会发送一次性验证码。换手机时用同一个 Email 登录即可找回云端资料。</p>
+<label>Email</label><input id="email" type="email" autocomplete="email" placeholder="your@email.com">
+<button class="primary" id="sendOtp" style="width:100%;margin-top:12px">发送验证码</button>
+<div id="otpArea" class="hidden"><label>6 位验证码</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="输入邮件里的验证码"><button class="primary" id="verifyOtp" style="width:100%;margin-top:10px">验证并进入</button></div>
+<p id="authMsg" class="muted" aria-live="polite"></p>
+<div class="notice">安全提示：请勿把验证码转发给别人。你的订单会按登录账号隔离保存。</div>
+</section>
+<div id="app" class="hidden">
+<nav>
+<button class="active" data-tab="home">🏠 首页</button><button data-tab="orders">🧾 订单</button><button data-tab="tasks">🌸 计划</button><button data-tab="report">📊 收入</button>
+</nav>
+<section id="home">
+<h2>💕 事业总览</h2>
+<div class="grid">
+<div class="metric">🎤 Livehouse<b id="liveNet">RM 0.00</b><span class="muted">本月已收利润</span></div>
+<div class="metric">🍎 卖果<b id="fruitNet">RM 0.00</b><span class="muted">本月已收利润</span></div>
+<div class="metric">📱 电子产品<b id="techNet">RM 0.00</b><span class="muted">本月已收利润</span></div>
+<div class="metric">📦 本月订单<b id="allOrders">0</b><span class="muted">全部事业</span></div>
+</div>
+<div class="card">
+<h2>🎯 本月赚钱目标</h2>
+<div class="row"><input id="goal" type="number" min="0" step=".01" placeholder="例如 10000"><button class="primary" id="saveGoal">保存</button></div>
+<div class="row muted" style="margin:12px 0 6px"><span>完成进度</span><b id="goalPct">0%</b></div><div class="progress"><span id="goalBar" style="width:0%"></span></div><p class="muted" id="goalText">设定目标，开始累积收入吧！</p>
+</div>
+<div class="card"><h2>🔥 优先处理</h2><div id="urgent" class="muted">还没有重点任务。</div></div>
+<button class="primary" id="quickAdd" style="width:100%">＋ 新增赚钱订单</button>
+</section>
+<section id="orders" class="hidden">
+<div class="row"><h2>🧾 订单管理</h2><button class="primary" id="addOrder">＋ 新订单</button></div>
+<select id="filterOrder"><option value="全部">全部事业</option><option>Livehouse</option><option>卖果</option><option>电子产品</option></select>
+<div class="grid" style="margin-top:10px"><div class="metric">销售总额<b id="salesSum">RM 0</b></div><div class="metric">成本总额<b id="costSum">RM 0</b></div></div>
+<div class="card" id="orderList"></div>
+</section>
+<section id="tasks" class="hidden">
+<div class="row"><h2>🌸 赚钱计划</h2><button class="primary" id="addTask">＋ 新计划</button></div>
+<div class="row"><button class="secondary priority" data-priority="全部">全部</button><button class="secondary priority" data-priority="重">🔴 重</button><button class="secondary priority" data-priority="中">🟡 中</button><button class="secondary priority" data-priority="轻">🟢 轻</button></div>
+<div class="card" id="taskList"></div>
+</section>
+<section id="report" class="hidden">
+<h2>📊 收入分析</h2><div class="card"><div class="muted">本月销售总额</div><h2 id="rSales">RM 0.00</h2><div class="muted">本月实际净利润（已收款）</div><h2 id="rNet">RM 0.00</h2></div>
+<div class="card"><h2>各事业实际净利润</h2><div id="breakdown"></div></div>
+<div class="card"><div class="row"><span>已收订单金额</span><b id="paidSum">RM 0</b></div><div class="row" style="margin-top:10px"><span>待收/部分收款订单金额</span><b id="unpaidSum">RM 0</b></div></div>
+<button class="secondary" id="export" style="width:100%">下载 CSV 订单备份</button>
+</section>
+<div class="row" style="margin-top:14px"><span class="muted" id="syncStatus">云端同步中…</span><button class="secondary" id="logout">退出登录</button></div>
+</div>
+</main>
+<div id="modal" class="hidden" style="position:fixed;inset:0;background:#0007;z-index:5;overflow:auto;padding:16px">
+<div class="card" style="max-width:520px;margin:35px auto">
+<div class="row"><h2 id="modalTitle">新增订单</h2><button class="secondary" id="closeModal">关闭</button></div>
+<form id="orderForm">
+<label>事业</label><select id="oType"><option>Livehouse</option><option>卖果</option><option>电子产品</option></select>
+<label>客户 / 订单名称</label><input id="oName" required placeholder="客户名字或订单名称">
+<label>订单日期</label><input id="oDate" type="date" required>
+<label>销售金额（RM）</label><input id="oSales" type="number" min="0" step=".01" required>
+<label>成本（RM）</label><input id="oCost" type="number" min="0" step=".01" value="0">
+<label>收款状态</label><select id="oPaid"><option>已收款</option><option>待收款</option><option>部分收款</option></select>
+<label>备注</label><textarea id="oNote" rows="2" placeholder="桌号、订金、型号、数量等"></textarea>
+<button class="primary" style="width:100%;margin-top:14px">保存订单</button>
+</form>
+<form id="taskForm" class="hidden">
+<label>计划名称</label><input id="tName" required placeholder="例如：跟进 VIP 客户">
+<label>所属事业</label><select id="tType"><option>Livehouse</option><option>卖果</option><option>电子产品</option><option>共同计划</option></select>
+<label>重要程度</label><select id="tPriority"><option value="重">🔴 重 - 优先处理</option><option value="中" selected>🟡 中 - 安排时间</option><option value="轻">🟢 轻 - 有空处理</option></select>
+<label>截止日期</label><input id="tDate" type="date">
+<button class="primary" style="width:100%;margin-top:14px">保存计划</button>
+</form>
+</div></div>
+<footer>🎀 萌萌 Money Planner · 私人事业管理</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* CONFIG: Replace these two values with your Supabase Project URL and publishable/anon key. Never use service_role/secret key here. */
+const SUPABASE_URL="PASTE_YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY="PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+const $=id=>document.getElementById(id), money=n=>'RM '+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}), today=()=>new Date().toLocaleDateString('en-CA');
+let db=null,user=null,orders=[],tasks=[],goal=0,taskFilter='全部',editOrderId=null,editTaskId=null;
+const msg=(s)=>$('authMsg').textContent=s;
+function readyConfig(){return !SUPABASE_URL.startsWith('PASTE_')&&!SUPABASE_ANON_KEY.startsWith('PASTE_')}
+async function init(){
+ if(!readyConfig()){msg('请先按照 README 设置 Supabase URL 和 publishable/anon key，再上传 GitHub。');return}
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const {data:{session}}=await db.auth.getSession();
+ if(session){user=session.user;await enterApp()}
+ db.auth.onAuthStateChange(async(_event,session)=>{if(session){user=session.user;await enterApp()}else{user=null;$('app').classList.add('hidden');$('auth').classList.remove('hidden')}});
+}
+$('sendOtp').onclick=async()=>{if(!db){msg('请先完成 Supabase 配置并重新载入页面。');return}let email=$('email').value.trim();if(!email){msg('请先输入 Email。');return}msg('正在发送验证码…');let {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(error)msg(error.message);else{$('otpArea').classList.remove('hidden');msg('验证码已发送，请查看邮箱（也检查垃圾邮件）。')}};
+$('verifyOtp').onclick=async()=>{let email=$('email').value.trim(),token=$('otp').value.trim();if(!token){msg('请输入验证码。');return}msg('正在验证…');let {error}=await db.auth.verifyOtp({email,token,type:'email'});if(error)msg(error.message);else msg('登录成功！')};
+$('logout').onclick=async()=>{if(db)await db.auth.signOut()};
+async function enterApp(){$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('syncStatus').textContent='正在同步云端资料…';await loadAll()}
+async function loadAll(){
+ const [a,b,c]=await Promise.all([db.from('orders').select('*').order('order_date',{ascending:false}),db.from('tasks').select('*').order('created_at',{ascending:false}),db.from('settings').select('*').eq('user_id',user.id).maybeSingle()]);
+ if(a.error||b.error||c.error){$('syncStatus').textContent='同步失败：'+(a.error||b.error||c.error).message;return}
+ orders=a.data||[];tasks=b.data||[];goal=Number(c.data?.monthly_goal||0);$('goal').value=goal||'';render();$('syncStatus').textContent='☁️ 云端已同步'}
+function thisMonth(o){return (o.order_date||'').slice(0,7)===today().slice(0,7)}
+function profit(o){return Number(o.sales_amount)-Number(o.cost_amount)}
+function actual(o){return o.payment_status==='已收款'?profit(o):o.payment_status==='部分收款'?profit(o)*.5:0}
+function sum(a,f){return a.reduce((s,x)=>s+f(x),0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const mo=orders.filter(thisMonth),net=sum(mo,actual),sales=sum(mo,o=>Number(o.sales_amount));
+ $('heroNet').textContent=money(net);$('heroCount').textContent=mo.length;$('allOrders').textContent=mo.length;
+ const types=['Livehouse','卖果','电子产品'],ids=['liveNet','fruitNet','techNet'];
+ types.forEach((t,i)=>$(ids[i]).textContent=money(sum(mo.filter(o=>o.business_type===t),actual)));
+ $('goalPct').textContent=(goal?Math.min(100,Math.round(net/goal*100)):0)+'%';$('goalBar').style.width=(goal?Math.min(100,net/goal*100):0)+'%';$('goalText').textContent=goal?money(net)+' / '+money(goal):'设定目标，开始累积收入吧！';
+ $('salesSum').textContent=money(sum(orders,o=>Number(o.sales_amount)));$('costSum').textContent=money(sum(orders,o=>Number(o.cost_amount)));
+ $('rSales').textContent=money(sales);$('rNet').textContent=money(net);
+ $('paidSum').textContent=money(sum(mo.filter(o=>o.payment_status==='已收款'),o=>Number(o.sales_amount)));
+ $('unpaidSum').textContent=money(sum(mo.filter(o=>o.payment_status!=='已收款'),o=>Number(o.sales_amount)));
+ $('breakdown').innerHTML=types.map((t,i)=>{let v=sum(mo.filter(o=>o.business_type===t),actual);return `<p>${['🎤','🍎','📱'][i]} ${t} <b style="float:right">${money(v)}</b></p>`}).join('');
+ renderOrders();renderTasks();
+ let urgent=tasks.filter(t=>!t.done&&t.priority==='重');$('urgent').innerHTML=urgent.length?urgent.slice(0,5).map(t=>`<div class="item">🔴 ${esc(t.title)} <span class="muted">· ${esc(t.business_type)}</span></div>`).join(''):'目前没有未完成的重点任务 ♡';
+}
+function renderOrders(){let list=orders.filter(o=>$('filterOrder').value==='全部'||o.business_type===$('filterOrder').value);$('orderList').innerHTML=list.length?list.map(o=>`<div class="item"><div class="row"><b>${esc(o.customer_name)}</b><span class="pill">${esc(o.payment_status)}</span></div><div class="muted">${esc(o.business_type)} · ${esc(o.order_date)}</div><div style="margin-top:5px">销售 ${money(o.sales_amount)} · 成本 ${money(o.cost_amount)}</div><b style="color:#a34e79">利润 ${money(profit(o))}</b>${o.notes?`<div class="muted">${esc(o.notes)}</div>`:''}<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="secondary" data-edit="${o.id}">编辑</button><button class="danger" data-delete="${o.id}">删除</button></div></div>`).join(''):'<p class="muted">还没有订单记录。</p>'}
+function renderTasks(){let rank={重:0,中:1,轻:2},list=tasks.filter(t=>taskFilter==='全部'||t.priority===taskFilter).sort((a,b)=>Number(a.done)-Number(b.done)||rank[a.priority]-rank[b.priority]);$('taskList').innerHTML=list.length?list.map(t=>`<div class="item row"><input type="checkbox" data-check="${t.id}" ${t.done?'checked':''} style="width:19px"><div style="flex:1"><b>${esc(t.title)}</b><div class="muted">${esc(t.business_type)} · ${t.due_date||'未设日期'}</div><span class="pill">${t.priority}</span></div><button class="secondary" data-tedit="${t.id}">编辑</button><button class="danger" data-tdelete="${t.id}">✕</button></div>`).join(''):'<p class="muted">还没有计划，新增一个目标吧 🌷</p>'}
+function showTab(id){document.querySelectorAll('main section[id]').forEach(s=>s.classList.toggle('hidden',s.id!==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('quickAdd').onclick=()=>{showTab('orders');openOrder()};$('addOrder').onclick=()=>openOrder();$('addTask').onclick=()=>openTask();
+$('filterOrder').onchange=renderOrders;
+$('saveGoal').onclick=async()=>{goal=Math.max(0,Number($('goal').value)||0);let {error}=await db.from('settings').upsert({user_id:user.id,monthly_goal:goal,updated_at:new Date().toISOString()},{onConflict:'user_id'});$('syncStatus').textContent=error?'保存失败：'+error.message:'☁️ 目标已保存';render()};
+function openOrder(o){editOrderId=o?.id||null;$('orderForm').reset();$('modalTitle').textContent=o?'编辑订单':'新增订单';$('oType').value=o?.business_type||'Livehouse';$('oName').value=o?.customer_name||'';$('oDate').value=o?.order_date||today();$('oSales').value=o?.sales_amount??'';$('oCost').value=o?.cost_amount??0;$('oPaid').value=o?.payment_status||'已收款';$('oNote').value=o?.notes||'';$('taskForm').classList.add('hidden');$('orderForm').classList.remove('hidden');$('modal').classList.remove('hidden')}
+function openTask(t){editTaskId=t?.id||null;$('modalTitle').textContent=t?'编辑计划':'新增计划';$('tName').value=t?.title||'';$('tType').value=t?.business_type||'Livehouse';$('tPriority').value=t?.priority||'中';$('tDate').value=t?.due_date||'';$('orderForm').classList.add('hidden');$('taskForm').classList.remove('hidden');$('modal').classList.remove('hidden')}
+$('closeModal').onclick=()=>$('modal').classList.add('hidden');
+$('orderForm').onsubmit=async e=>{e.preventDefault();let row={user_id:user.id,business_type:$('oType').value,customer_name:$('oName').value.trim(),order_date:$('oDate').value,sales_amount:Number($('oSales').value),cost_amount:Number($('oCost').value)||0,payment_status:$('oPaid').value,notes:$('oNote').value.trim()};let q=editOrderId?db.from('orders').update(row).eq('id',editOrderId):db.from('orders').insert(row);let {error}=await q;if(error)alert('保存失败：'+error.message);else{$('modal').classList.add('hidden');await loadAll()}};
+$('taskForm').onsubmit=async e=>{e.preventDefault();let row={user_id:user.id,title:$('tName').value.trim(),business_type:$('tType').value,priority:$('tPriority').value,due_date:$('tDate').value||null};let q=editTaskId?db.from('tasks').update(row).eq('id',editTaskId):db.from('tasks').insert(row);let {error}=await q;if(error)alert('保存失败：'+error.message);else{$('modal').classList.add('hidden');await loadAll()}};
+$('orderList').onclick=async e=>{let id=e.target.dataset.edit||e.target.dataset.delete;if(!id)return;if(e.target.dataset.edit){openOrder(orders.find(o=>o.id===id));return}if(confirm('确定删除这笔订单？')){let {error}=await db.from('orders').delete().eq('id',id);if(error)alert(error.message);else await loadAll()}};
+$('taskList').onclick=async e=>{let id=e.target.dataset.tedit||e.target.dataset.tdelete;if(!id)return;if(e.target.dataset.tedit){openTask(tasks.find(t=>t.id===id));return}if(confirm('确定删除这个计划？')){let {error}=await db.from('tasks').delete().eq('id',id);if(error)alert(error.message);else await loadAll()}};
+$('taskList').onchange=async e=>{let id=e.target.dataset.check;if(!id)return;let {error}=await db.from('tasks').update({done:e.target.checked}).eq('id',id);if(error)alert(error.message);else await loadAll()};
+document.querySelectorAll('.priority').forEach(b=>b.onclick=()=>{taskFilter=b.dataset.priority;renderTasks()});
+$('export').onclick=()=>{let rows=[['事业','客户/订单','日期','销售额','成本','利润','收款状态','备注'],...orders.map(o=>[o.business_type,o.customer_name,o.order_date,o.sales_amount,o.cost_amount,profit(o),o.payment_status,o.notes])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='Money-Planner-backup.csv';a.click();URL.revokeObjectURL(u)};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+init();
+</script>
+</body></html>
