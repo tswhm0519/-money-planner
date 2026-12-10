@@ -115,8 +115,8 @@ footer{text-align:center;color:#b08a9e;font-size:11px;padding:20px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* CONFIG: Replace these two values with your Supabase Project URL and publishable/anon key. Never use service_role/secret key here. */
-const SUPABASE_URL="PASTE_YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY="PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+const SUPABASE_URL="https://taxchytthojekkytucko.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_ZbdxoFi3lOV3jvqgYAi9ug_72nRpuit";
 const $=id=>document.getElementById(id), money=n=>'RM '+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2}), today=()=>new Date().toLocaleDateString('en-CA');
 let db=null,user=null,orders=[],tasks=[],goal=0,taskFilter='全部',editOrderId=null,editTaskId=null;
 const msg=(s)=>$('authMsg').textContent=s;
